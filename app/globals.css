@@ -1,0 +1,270 @@
+@import "tailwindcss";
+
+:root {
+  /* RPC CI Palette - DARK MODE DEFAULT */
+  /* Primary Colors */
+  --snow: #ffffff;
+  --grey-light: #f3f4f5;
+  --grey-dark: #0e1721;
+
+  /* Accent Colors (Content) */
+  --blue-light: #2690c4;
+  --blue-medium: #176a98;
+  /* Primary Brand Color */
+  --blue-dark: #074771;
+
+  /* Accent Colors (Special Attention) */
+  --purple-dark: #601b7b;
+  --purple-medium: #96127c;
+  --purple-light: #bd185f;
+
+  /* App Variables (Dark Default) */
+  --background: var(--grey-dark);
+  --foreground: var(--snow);
+
+  /* Primary Action */
+  --primary: var(--blue-medium);
+  --primary-foreground: #ffffff;
+
+  /* Secondary / Muted */
+  --secondary: #565d64;
+  /* Grey 70% from CI */
+  --secondary-foreground: #ffffff;
+
+  /* Accent / Highlights */
+  --accent: var(--purple-medium);
+  --accent-foreground: #ffffff;
+
+  /* Glass Core Variables (Dark) */
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-surface: rgba(14, 23, 33, 0.75);
+  /* Grey Dark */
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+  --glass-highlight: rgba(255, 255, 255, 0.05);
+
+  /* Status */
+  --success: #059669;
+  --warning: #d97706;
+  --error: var(--purple-light);
+}
+
+@media (prefers-color-scheme: light) {
+  /* Only switch if specifically requested, but APE App is Premium Dark */
+  /* Keeping this empty or commented out to ENFORCE DARK MODE for consistency if desired, 
+     but adding light mode reset just in case user system forces it and we want to support it properly.
+     Given user complaints, enforcing ONE GOOD theme is better than two broken ones.
+     I will comment out the light mode override for now to force the Dark CI look. */
+  /* 
+  :root {
+      --background: var(--grey-light);
+      --foreground: var(--grey-dark);
+      --glass-surface: rgba(255, 255, 255, 0.65);
+      --glass-border: rgba(255, 255, 255, 0.4);
+      --glass-shadow: 0 8px 32px 0 rgba(14, 23, 33, 0.05);
+  }
+  */
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+
+  /* Complex, rich ambient background */
+  background-image:
+    radial-gradient(at 0% 0%, rgba(67, 56, 202, 0.15) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.15) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(67, 56, 202, 0.1) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, rgba(6, 182, 212, 0.1) 0px, transparent 50%);
+  background-attachment: fixed;
+}
+
+/* 
+ * GLASS MORPHISM SYSTEM 
+ * The core visual language of the app
+ */
+
+.glass-panel {
+  background: var(--glass-surface);
+
+  /* The Blur Magic */
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+
+  /* Border & Depth */
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+
+  /* Inner Bevel/Highlight for 3D feel */
+  box-shadow:
+    inset 0 0 0 1px var(--glass-highlight),
+    var(--glass-shadow);
+
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Modifiers */
+/* Modifiers */
+.glass-panel--high {
+  backdrop-filter: blur(24px) saturate(200%);
+  -webkit-backdrop-filter: blur(24px) saturate(200%);
+  background: rgba(243, 244, 245, 0.85);
+  /* Grey Light with opacity */
+}
+
+@media (prefers-color-scheme: dark) {
+  .glass-panel--high {
+    background: rgba(14, 23, 33, 0.85);
+    /* Grey Dark with opacity */
+  }
+}
+
+.glass-panel--low {
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  border: 1px solid transparent;
+}
+
+/* Interactive Glass Hover Effect */
+.glass-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 1px var(--glass-highlight),
+    0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  background: rgba(243, 244, 245, 0.9);
+}
+
+@media (prefers-color-scheme: dark) {
+  .glass-interactive:hover {
+    background: rgba(14, 23, 33, 0.9);
+  }
+}
+
+/* Typography Utilities */
+.text-gradient {
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(to right, var(--primary), var(--accent));
+  font-weight: 700;
+}
+
+.heading-xl {
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.5);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(156, 163, 175, 0.8);
+}
+
+/* Animations */
+@keyframes slideUpFade {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-slide-up {
+  animation: slideUpFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+.delay-100 {
+  animation-delay: 0.1s;
+}
+
+.delay-200 {
+  animation-delay: 0.2s;
+}
+
+
+.delay-300 {
+  animation-delay: 0.3s;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    font-family: sans-serif;
+  }
+
+  /* Force background colors to print */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color: black !important;
+    /* Force black text for legibility */
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .page-break-before {
+    page-break-before: always;
+    break-before: page;
+  }
+
+  .page-break-after {
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .break-inside-avoid {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* Hide scrollbars in print */
+  ::-webkit-scrollbar {
+    display: none;
+  }
+}

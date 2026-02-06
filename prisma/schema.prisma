@@ -1,0 +1,172 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// NextAuth Models
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  role          String    @default("COACH") // ADMIN, COACH
+  accounts      Account[]
+  sessions      Session[]
+  audits        Audit[]
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// Application Models
+
+model Dealership {
+  id              String   @id @default(cuid())
+  name            String
+  dealerNumber    String   @unique
+  address         String?
+  
+  // Staff counts for size calculation
+  serviceAdvisors Int      @default(0)
+  assistants      Int      @default(0)
+  mechanics       Int      @default(0)
+  workshopLeaders Int      @default(0)
+  
+  calculatedSize  String?  // S, M, L (derived)
+  manualSize      String?  // Override
+  
+  audits          Audit[]
+}
+
+model ChecklistTemplate {
+  id          String     @id @default(cuid())
+  title       String
+  version     Int        @default(1)
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  
+  categories  Category[]
+  audits      Audit[]
+}
+
+model Category {
+  id          String            @id @default(cuid())
+  title       String
+  order       Int               @default(0)
+  templateId  String
+  template    ChecklistTemplate @relation(fields: [templateId], references: [id])
+  questions   Question[]
+}
+
+model Question {
+  id          String   @id @default(cuid())
+  text        String
+  helpText    String?
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+  
+  description String? 
+  suggestedMeasures String? // JSON string: [{ title, description, goal }]
+  
+  weightS     Int      @default(1)
+  weightM     Int      @default(1)
+  weightL     Int      @default(1)
+  
+  order       Int      @default(0)
+  
+  answers     Answer[]
+}
+
+model Audit {
+  id            String            @id @default(cuid())
+  createdAt     DateTime          @default(now())
+  completedAt   DateTime?
+  
+  status        String            @default("DRAFT") // DRAFT, COMPLETED, SYNCED
+  
+  coachId       String
+  coach         User              @relation(fields: [coachId], references: [id])
+  
+  dealershipId  String?
+  dealership    Dealership?       @relation(fields: [dealershipId], references: [id])
+
+  // One-Off Audit Data
+  dealershipName String?
+  dealershipNumber String?
+  contactPerson  String?
+  address        String?
+  
+  // Staff counts for size calculation at time of audit
+  serviceAdvisors Int      @default(0)
+  assistants      Int      @default(0)
+  mechanics       Int      @default(0)
+  workshopLeaders Int      @default(0)
+  
+  cachedSize      String?  // S, M, L (calculated at start)
+
+  
+  templateId    String
+  template      ChecklistTemplate @relation(fields: [templateId], references: [id])
+  
+  score         Float?
+  maxScore      Float?
+  
+  answers       Answer[]
+}
+
+model Answer {
+  id          String   @id @default(cuid())
+  auditId     String
+  audit       Audit    @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  
+  questionId  String
+  question    Question @relation(fields: [questionId], references: [id])
+  
+  value       String   // YES, NO, SKIP
+  score       Int      @default(0)
+  
+  measure     String?  // If NO, the measure text
+  responsible String?  // Person responsible for the measure
+  status      String   @default("OPEN") // OPEN, IN_PROGRESS, DONE
+  targetDate  DateTime?
+  
+  // Snapshot of question data at time of audit (in case template changes)
+  questionTextSnapshot String?
+}
